@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EI1049 — Guía Didáctica Completa (CampusDesk · 42 diapositivas)</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --uji-blue: #005f8c;
+      --accent: #0ea5e9;
+      --accent-soft: #e0f2fe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --violet: #6d28d9;
+      --violet-soft: #ede9fe;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg-light: #f8fafc;
+      --white: #ffffff;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      color: var(--ink);
+      background: #0b1522;
+      -webkit-font-smoothing: antialiased;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0 0 54px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    .deck {
+      position: relative;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform-origin: center center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--white);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+    }
+
+    .slide.active { display: flex; }
+
+    body.overview .stage {
+      position: static;
+      display: block;
+      overflow: auto;
+      padding: 24px 32px 84px;
+      height: auto;
+    }
+
+    body.overview .deck {
+      width: auto;
+      height: auto;
+      transform: none !important;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    body.overview .slide {
+      position: relative;
+      display: flex;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      transform: scale(0.28);
+      transform-origin: top left;
+      margin-right: calc(var(--slide-w) * -0.72);
+      margin-bottom: calc(var(--slide-h) * -0.72);
+      cursor: pointer;
+      border: 6px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    body.overview .slide.active,
+    body.overview .slide:hover { border-color: var(--accent); }
+
+    .slide-header {
+      padding: 20px 52px 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid #e2e8f0;
+      background: linear-gradient(90deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .slide-header .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--uji-blue);
+      margin-bottom: 2px;
+    }
+
+    .slide-header h2 {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .slide-header .badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--uji-blue);
+      background: var(--accent-soft);
+      padding: 5px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .slide-header .badge.sem { color: #065f46; background: var(--emerald-soft); }
+    .slide-header .badge.ext { color: #5b21b6; background: var(--violet-soft); }
+
+    .slide-body {
+      flex: 1;
+      padding: 20px 52px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .slide-footer {
+      height: 34px;
+      padding: 0 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid #e2e8f0;
+      background: var(--bg-light);
+    }
+
+    /* Cover & Section Divider Slides */
+    .slide-cover {
+      background: linear-gradient(135deg, #0b1f36 0%, #0f2942 48%, #075985 100%);
+      color: var(--white);
+      position: relative;
+    }
+
+    .slide-section {
+      background: linear-gradient(135deg, #0f2942 0%, #005f8c 100%);
+      color: var(--white);
+      position: relative;
+    }
+
+    .slide-section.sem-theme {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 58%, #0f766e 100%);
+    }
+
+    .slide-cover::before,
+    .slide-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 84% 22%, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(14, 165, 233, 0.18) 0%, transparent 42%);
+      pointer-events: none;
+    }
+
+    .cover-inner {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 54px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section-inner {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 64px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .section-inner .sec-label {
+      display: inline-block;
+      width: fit-content;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .section-inner h1 {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      max-width: 960px;
+    }
+
+    .section-inner p {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 860px;
+      line-height: 1.48;
+    }
+
+    .section-agenda {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .section-agenda div {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
+
+    .section-agenda div strong {
+      display: block;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #bae6fd;
+      margin-bottom: 4px;
+    }
+
+    .sem-theme .section-agenda div strong { color: #a7f3d0; }
+
+    .cover-top { display: flex; justify-content: space-between; align-items: center; }
+
+    .uji-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .cover-main h1 {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+      max-width: 980px;
+    }
+
+    .cover-main .subtitle {
+      font-size: 21px;
+      color: #bae6fd;
+      max-width: 880px;
+      line-height: 1.42;
+      margin-bottom: 24px;
+    }
+
+    .cover-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .cover-tag {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .cover-meta div span {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+
+    .cover-meta div strong { font-size: 15px; font-weight: 600; }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+
+    .card {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card.white { background: var(--white); }
+    .card.highlight { background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%); border-color: #7dd3fc; }
+    .card.emerald { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); border-color: #6ee7b7; }
+    .card.violet { background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%); border-color: #c4b5fd; }
+    .card.amber { background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%); border-color: #fcd34d; }
+    .card.rose { background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%); border-color: #fda4af; }
+
+    .card h3 { font-size: 16.2px; font-weight: 700; color: var(--navy); }
+    .card p { font-size: 13.6px; line-height: 1.44; color: var(--muted); }
+
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.6px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    ul.clean li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--uji-blue);
+      font-weight: 800;
+    }
+
+    .pill {
+      display: inline-block;
+      width: fit-content;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill.blue { background: var(--accent-soft); color: var(--uji-blue); }
+    .pill.emerald { background: var(--emerald-soft); color: #065f46; }
+    .pill.violet { background: var(--violet-soft); color: #5b21b6; }
+    .pill.amber { background: var(--amber-soft); color: #92400e; }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); }
+
+    table.styled {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    table.styled th {
+      background: var(--navy);
+      color: var(--white);
+      text-align: left;
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    table.styled td {
+      padding: 8.5px 13px;
+      border-top: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.36;
+    }
+
+    table.styled tr:nth-child(even) td { background: #f8fafc; }
+
+    pre.code {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+      font-size: 11.8px;
+      line-height: 1.42;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+
+    .prompt-box {
+      background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+      border: 1.5px solid #a78bfa;
+      border-left: 6px solid var(--violet);
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-size: 13.2px;
+      line-height: 1.44;
+      color: #1e1b4b;
+    }
+
+    .prompt-box .prompt-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--violet);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .hu-bar {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 5px solid var(--uji-blue);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13.4px;
+      line-height: 1.4;
+      color: var(--navy);
+    }
+
+    .flow { display: flex; align-items: stretch; gap: 8px; }
+
+    .flow-step {
+      flex: 1;
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--uji-blue);
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .flow-step .step-num { font-size: 10.5px; font-weight: 800; color: var(--uji-blue); text-transform: uppercase; }
+    .flow-step h4 { font-size: 14.2px; color: var(--navy); }
+    .flow-step p { font-size: 12.4px; color: var(--muted); line-height: 1.36; }
+
+    .flow-arrow { display: flex; align-items: center; font-size: 17px; font-weight: 800; color: var(--accent); }
+
+    .callout {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      line-height: 1.42;
+    }
+
+    .callout strong { color: #7dd3fc; }
+
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.87em;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    pre.code code { background: transparent; color: inherit; padding: 0; }
+
+    a.tech-link {
+      color: var(--uji-blue);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1.5px solid #bae6fd;
+    }
+
+    a.tech-link:hover {
+      color: #0369a1;
+      border-bottom-color: #0369a1;
+    }
+
+    /* Controls */
+    .controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+      font-size: 14px;
+    }
+
+    .controls-group { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #334155; }
+    .btn.primary { background: var(--uji-blue); border-color: var(--accent); }
+    .btn.primary:hover { background: #0284c7; }
+
+    .progress-wrap {
+      width: 180px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    @page {
+      size: 338.67mm 190.5mm;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: var(--white) !important;
+        width: 338.67mm;
+        height: auto;
+        overflow: visible !important;
+      }
+      .controls { display: none !important; }
+      .stage {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .deck {
+        width: auto !important;
+        height: auto !important;
+        transform: none !important;
+        display: block !important;
+      }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: var(--slide-w) !important;
+        height: var(--slide-h) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        transform: none !important;
+        break-after: page;
+        page-break-after: always;
+      }
+      .slide:last-child { break-after: auto; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <main class="deck" id="deck">
+
+      <!-- SLIDE 1: PORTADA GENERAL -->
+      <section class="slide slide-cover active">
+        <div class="cover-inner">
+          <div class="cover-top">
+            <div class="uji-pill">EI1049 · Taller de Ingeniería del Software (UJI)</div>
+            <div class="uji-pill">Teoría (6 h) + Seminarios (6 h)</div>
+          </div>
+
+          <div class="cover-main">
+            <h1>Guía Didáctica Completa de Proyectos Impulsados por IA</h1>
+            <p class="subtitle">
+              Cómo funcionan las tecnologías por dentro, taller paso a paso de <strong>CampusDesk</strong> y <strong>5 ampliaciones guiadas</strong> con prompts listos para el aula.
+            </p>
+            <div class="cover-tags">
+              <span class="cover-tag">Spec-Driven + AGENTS.md</span>
+              <span class="cover-tag">FastAPI · SQLModel · uv</span>
+              <span class="cover-tag">PostgreSQL + pgvector</span>
+              <span class="cover-tag">RAG · Gemini / Groq / Ollama</span>
+              <span class="cover-tag">Astro SSR · React</span>
+              <span class="cover-tag">React Native · Expo</span>
+            </div>
+          </div>
+
+          <div class="cover-meta">
+            <div>
+              <span>Teoría (6 h)</span>
+              <strong>T1 · T2 · T3 (3 × 2 h)</strong>
+            </div>
+            <div>
+              <span>Seminarios (6 h)</span>
+              <strong>S1 · S2 · S3 + 5 ampliaciones</strong>
+            </div>
+            <div>
+              <span>Proyecto de referencia</span>
+              <strong>CampusDesk (Full-Stack + IA)</strong>
+            </div>
+            <div>
+              <span>Manual escrito</span>
+              <strong>guia-proyecto-ia.md</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: VISIÓN GENERAL CAMPUSDESK -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Introducción · Caso de estudio</div>
+            <h2>Qué construimos en CampusDesk y cómo se organiza</h2>
+          </div>
+          <span class="badge">Plantilla base EI1049</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Piezas del sistema</h3>
+              <ul class="clean">
+                <li><strong>Backend REST (FastAPI + SQLModel + <code>uv</code>):</strong> CRUD de incidencias del campus y contrato OpenAPI automático.</li>
+                <li><strong>Base de datos unificada (PostgreSQL 16 + <code>pgvector</code>):</strong> tablas relacionales + vectores de normativa en el mismo motor.</li>
+                <li><strong>Módulo RAG desacoplado:</strong> indexa <code>docs/normativa/*.md</code> y responde citando fuentes con <strong>Gemini, Groq u Ollama</strong>.</li>
+                <li><strong>Web SSR (Astro + islas React) + Móvil (Expo):</strong> dos clientes TypeScript sobre la misma API.</li>
+                <li><strong>Calidad y despliegue:</strong> Docker Compose + <code>ruff</code> + <code>pytest</code> + GitHub Actions en cada commit.</li>
+              </ul>
+            </div>
+
+            <div class="card white">
+              <h3>Estructura del monorrepositorio</h3>
+              <pre class="code">campusdesk/
+├── AGENTS.md                 # Reglas para asistentes de IA
+├── docker-compose.yml        # PostgreSQL (pgvector) + apps
+├── .env.example              # Plantilla de entorno (sin claves)
+├── .github/workflows/ci.yml  # CI en cada push/PR (Backend + Web)
+├── docs/
+│   ├── specs/                # hu01-incidencias.md, hu02-rag.md...
+│   └── normativa/            # 3 documentos fuente (.md)
+├── backend/                  # FastAPI + SQLModel + uv + pytest
+├── web/                      # Astro (SSR) + React + Tailwind
+└── mobile/                   # React Native + Expo (.npmrc)</pre>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Guía Didáctica Completa (CampusDesk)</span>
+          <span>2 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 3: TECNOLOGÍA 1/8 — FASTAPI + PYDANTIC -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 1 de 8</div>
+            <h2>Backend Python: <a class="tech-link" href="https://fastapi.tiangolo.com/" target="_blank">FastAPI</a> + <a class="tech-link" href="https://docs.pydantic.dev/" target="_blank">Pydantic v2</a></h2>
+          </div>
+          <span class="badge">API REST + OpenAPI</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Qué es y por qué sustituye a Flask</h3>
+              <ul class="clean">
+                <li><strong>FastAPI</strong> es el framework moderno de referencia en Python para construir APIs REST apoyándose en anotaciones de tipo estándar.</li>
+                <li><strong>Pydantic v2</strong> valida automáticamente cada JSON entrante y serializa las respuestas con rendimiento nativo en Rust.</li>
+                <li><strong>Concurrencia <code>async/await</code>:</strong> imprescindible para esperar respuestas de LLMs sin bloquear a otros usuarios.</li>
+              </ul>
+            </div>
+
+            <div class="card emerald">
+              <h3>Ventajas clave en EI1049 y en la industria</h3>
+              <ul class="clean">
+                <li><strong>Contrato OpenAPI automático:</strong> genera <code>/docs</code> (Swagger UI) y <code>/openapi.json</code> sin documentación manual desactualizada.</li>
+                <li><strong>Menos bugs en equipo:</strong> si falta un campo o falla un tipo, devuelve <code>422</code> claro al instante.</li>
+                <li><strong>Inyección de dependencias (<code>Depends</code>):</strong> facilita inyectar sesiones de BD, autenticación y <em>mocks</em> en tests.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://fastapi.tiangolo.com/" target="_blank">fastapi.tiangolo.com</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.pydantic.dev/" target="_blank">docs.pydantic.dev</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · FastAPI + Pydantic v2</span>
+          <span>3 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 4: TECNOLOGÍA 2/8 — UV, RUFF Y PYTEST -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 2 de 8</div>
+            <h2>Calidad en Python: <a class="tech-link" href="https://docs.astral.sh/uv/" target="_blank">uv</a>, <a class="tech-link" href="https://docs.astral.sh/ruff/" target="_blank">Ruff</a> y <a class="tech-link" href="https://docs.pytest.org/" target="_blank">pytest</a></h2>
+          </div>
+          <span class="badge">Productividad y QA</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card highlight">
+              <span class="pill blue">Dependencias</span>
+              <h3><a class="tech-link" href="https://docs.astral.sh/uv/" target="_blank">uv</a></h3>
+              <ul class="clean">
+                <li>Sustituye a <code>pip</code> + <code>venv</code> con resolución ultrarrápida.</li>
+                <li>Usa <code>pyproject.toml</code> y bloqueo determinista (<code>uv.lock</code>).</li>
+                <li>Acelera enormemente la instalación tanto en local como en CI.</li>
+              </ul>
+            </div>
+
+            <div class="card amber">
+              <span class="pill amber">Linter y formato</span>
+              <h3><a class="tech-link" href="https://docs.astral.sh/ruff/" target="_blank">Ruff</a></h3>
+              <ul class="clean">
+                <li>Reemplaza a <code>flake8</code>, <code>isort</code> y <code>black</code> en una sola herramienta.</li>
+                <li>Detecta imports sin usar, bugs comunes y estilo inconsistente en milisegundos.</li>
+                <li>Mantiene homogéneo el código de 4–5 personas y asistentes de IA.</li>
+              </ul>
+            </div>
+
+            <div class="card emerald">
+              <span class="pill emerald">Pruebas</span>
+              <h3><a class="tech-link" href="https://docs.pytest.org/" target="_blank">pytest</a></h3>
+              <ul class="clean">
+                <li>Estándar de testing en Python con <em>fixtures</em> limpias (<code>conftest.py</code>).</li>
+                <li>Con <code>TestClient</code> de FastAPI prueba endpoints completos sin levantar servidor.</li>
+                <li>Es nuestra red de seguridad obligatoria al desarrollar con IA.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.astral.sh/uv/" target="_blank">docs.astral.sh/uv</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.astral.sh/ruff/" target="_blank">docs.astral.sh/ruff</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.pytest.org/" target="_blank">docs.pytest.org</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · uv, Ruff y pytest</span>
+          <span>4 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 5: TECNOLOGÍA 3/8 — POSTGRESQL + PGVECTOR + SQLMODEL -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 3 de 8</div>
+            <h2>Datos y Vectores: <a class="tech-link" href="https://www.postgresql.org/docs/" target="_blank">PostgreSQL</a> + <a class="tech-link" href="https://github.com/pgvector/pgvector" target="_blank">pgvector</a> + <a class="tech-link" href="https://sqlmodel.tiangolo.com/" target="_blank">SQLModel</a></h2>
+          </div>
+          <span class="badge">Relacional + Vectorial</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card emerald">
+              <h3>Qué son y por qué los combinamos</h3>
+              <ul class="clean">
+                <li><strong>PostgreSQL 16</strong> es la base de datos relacional open-source líder en producción.</li>
+                <li><strong><code>pgvector</code></strong> añade el tipo nativo <code>VECTOR(dim)</code> y búsqueda por distancia coseno (<code>&lt;=&gt;</code>) dentro del propio PostgreSQL.</li>
+                <li><strong>SQLModel</strong> (del creador de FastAPI) une SQLAlchemy + Pydantic para definir tablas con tipado Python limpio.</li>
+              </ul>
+            </div>
+
+            <div class="card highlight">
+              <h3>Ventajas frente a usar dos bases de datos</h3>
+              <ul class="clean">
+                <li><strong>Simplicidad operativa:</strong> un único contenedor en Docker Compose guarda incidencias y <em>embeddings</em> del RAG.</li>
+                <li><strong>Consultas híbridas reales:</strong> permite mezclar búsqueda semántica con filtros SQL (<code>WHERE</code>, permisos, fechas).</li>
+                <li><strong>Portabilidad en tests:</strong> con <code>EmbeddingVector</code> ejecutamos los mismos modelos sobre SQLite en memoria en <code>pytest</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://www.postgresql.org/docs/" target="_blank">postgresql.org/docs</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://github.com/pgvector/pgvector" target="_blank">github.com/pgvector/pgvector</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://sqlmodel.tiangolo.com/" target="_blank">sqlmodel.tiangolo.com</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · PostgreSQL + pgvector + SQLModel</span>
+          <span>5 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 6: TECNOLOGÍA 4/8 — IA Y RAG (GEMINI, GROQ, OLLAMA) -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 4 de 8</div>
+            <h2>Módulo de IA (RAG): <a class="tech-link" href="https://ai.google.dev/gemini-api/docs" target="_blank">Gemini</a>, <a class="tech-link" href="https://console.groq.com/docs" target="_blank">Groq</a> y <a class="tech-link" href="https://ollama.com/" target="_blank">Ollama</a></h2>
+          </div>
+          <span class="badge">Adaptador LLMProvider</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card violet">
+              <h3>Por qué un adaptador propio en lugar de cajas negras</h3>
+              <ul class="clean">
+                <li>En lugar de depender de <em>frameworks</em> pesados con demasiadas capas ocultas, implementamos <code>LLMProvider</code> directamente sobre HTTP (<code>httpx</code>).</li>
+                <li>El alumnado comprende exactamente cómo funcionan el <em>chunking</em>, los <em>embeddings</em>, la similitud coseno y el <em>grounding</em> con citas.</li>
+                <li>Soporta <strong>APIs en la nube</strong> (Gemini, Groq) y <strong>modelos locales</strong> (Ollama en Docker).</li>
+              </ul>
+            </div>
+
+            <div class="card highlight">
+              <h3>Ventajas en desarrollo y evaluación</h3>
+              <ul class="clean">
+                <li><strong>Sin bloqueo por proveedor:</strong> cambiar entre Gemini, Groq u Ollama solo requiere editar <code>.env</code>.</li>
+                <li><strong>Resiliencia real:</strong> reintentos con <em>backoff</em> ante <code>429/503</code> y claves siempre en cabeceras HTTP.</li>
+                <li><strong>100% testable:</strong> en <code>pytest</code> se inyecta <code>FakeLLMProvider</code> para verificar el RAG sin red ni cuotas.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://ai.google.dev/gemini-api/docs" target="_blank">ai.google.dev/gemini-api/docs</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://console.groq.com/docs" target="_blank">console.groq.com/docs</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://ollama.com/" target="_blank">ollama.com</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · Módulo de IA y RAG</span>
+          <span>6 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 7: TECNOLOGÍA 5/8 — ASTRO SSR -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 5 de 8</div>
+            <h2>Frontend Web con SSR: <a class="tech-link" href="https://docs.astro.build/" target="_blank">Astro</a></h2>
+          </div>
+          <span class="badge">Renderizado en servidor + Islas</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Qué es y por qué lo elegimos</h3>
+              <ul class="clean">
+                <li><strong>Astro</strong> es un framework web moderno enfocado en rendimiento y en la <strong>arquitectura de islas</strong>.</li>
+                <li>En modo <code>output: 'server'</code> (SSR con <code>@astrojs/node</code>), ejecuta la consulta a la API en el servidor y entrega HTML listo al navegador.</li>
+                <li>Sustituye al HTML/JS artesanal con una sintaxis limpia, modular y tipada en TypeScript.</li>
+              </ul>
+            </div>
+
+            <div class="card emerald">
+              <h3>Ventajas frente a una SPA tradicional</h3>
+              <ul class="clean">
+                <li><strong>0 KB de JavaScript por defecto:</strong> las páginas de lectura cargan al instante y mejoran SEO y accesibilidad.</li>
+                <li><strong>Hidratación selectiva:</strong> solo los componentes interactivos (formulario, chat) cargan JS mediante <code>client:load</code>.</li>
+                <li><strong>Curva de aprendizaje suave:</strong> ideal para arrancar rápido en las horas iniciales antes del Sprint 1.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.astro.build/" target="_blank">docs.astro.build</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.astro.build/en/guides/on-demand-rendering/" target="_blank">Guía SSR (On-Demand Rendering)</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · Astro SSR</span>
+          <span>7 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 8: TECNOLOGÍA 6/8 — REACT + TAILWIND CSS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 6 de 8</div>
+            <h2>Interactividad y diseño: <a class="tech-link" href="https://react.dev/" target="_blank">React</a> + <a class="tech-link" href="https://tailwindcss.com/docs" target="_blank">Tailwind CSS</a></h2>
+          </div>
+          <span class="badge">Islas interactivas + UI</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Qué papel juega <a class="tech-link" href="https://react.dev/" target="_blank">React</a> en CampusDesk</h3>
+              <ul class="clean">
+                <li>Biblioteca estándar de la industria para construir interfaces declarativas basadas en componentes y <em>hooks</em> (<code>useState</code>, <code>useEffect</code>).</li>
+                <li>Dentro de Astro impulsa las islas dinámicas: <code>IncidentForm.tsx</code> y <code>CampusAssistant.tsx</code>.</li>
+                <li><strong>Puente directo al móvil:</strong> el mismo modelo mental y TypeScript se reutiliza en React Native.</li>
+              </ul>
+            </div>
+
+            <div class="card amber">
+              <h3>Por qué <a class="tech-link" href="https://tailwindcss.com/docs" target="_blank">Tailwind CSS</a></h3>
+              <ul class="clean">
+                <li>Framework CSS basado en clases utilitarias directamente en el marcado (sin pelearse con hojas CSS globales gigantes).</li>
+                <li><strong>Consistencia visual rápida:</strong> diseño responsivo y limpio desde el Sprint 1.</li>
+                <li><strong>Muy eficaz con IA:</strong> los asistentes generan interfaces mucho más coherentes y mantenibles en Tailwind que con CSS ad-hoc.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://react.dev/" target="_blank">react.dev</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://tailwindcss.com/docs" target="_blank">tailwindcss.com/docs</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · React + Tailwind CSS</span>
+          <span>8 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 9: TECNOLOGÍA 7/8 — REACT NATIVE + EXPO -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 7 de 8</div>
+            <h2>Aplicación Móvil: <a class="tech-link" href="https://reactnative.dev/" target="_blank">React Native</a> + <a class="tech-link" href="https://docs.expo.dev/" target="_blank">Expo</a></h2>
+          </div>
+          <span class="badge">Android · iOS · Web</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card amber">
+              <h3>Qué son y por qué los elegimos</h3>
+              <ul class="clean">
+                <li><strong>React Native</strong> renderiza componentes nativos reales en Android e iOS desde una única base de código TypeScript + React.</li>
+                <li><strong>Expo</strong> y <strong>Expo Router</strong> simplifican al máximo la configuración, la navegación por pestañas y el acceso a APIs del dispositivo.</li>
+                <li>Evita duplicar el esfuerzo manteniendo dos proyectos nativos separados (Kotlin + Swift).</li>
+              </ul>
+            </div>
+
+            <div class="card emerald">
+              <h3>Ventajas prácticas en el laboratorio</h3>
+              <ul class="clean">
+                <li><strong>Expo Go:</strong> basta escanear un QR para probar en teléfonos reales sin instalar Android Studio ni Xcode.</li>
+                <li><strong>Flexibilidad de red:</strong> funciona en navegador (<code>--web</code>), misma Wi-Fi, túnel (<code>--tunnel</code>) o cable USB (<code>adb reverse</code>).</li>
+                <li><strong>Contrato compartido:</strong> consume los mismos endpoints <code>/api/v1/</code> y tipos que la web.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://reactnative.dev/" target="_blank">reactnative.dev</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.expo.dev/" target="_blank">docs.expo.dev</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.expo.dev/router/introduction/" target="_blank">Expo Router</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · React Native + Expo</span>
+          <span>9 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 10: TECNOLOGÍA 8/8 — DOCKER COMPOSE + GITHUB ACTIONS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Stack tecnológico · 8 de 8</div>
+            <h2>Infraestructura y CI: <a class="tech-link" href="https://docs.docker.com/compose/" target="_blank">Docker Compose</a> + <a class="tech-link" href="https://docs.github.com/actions" target="_blank">GitHub Actions</a></h2>
+          </div>
+          <span class="badge">DevOps y Calidad</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3><a class="tech-link" href="https://docs.docker.com/compose/" target="_blank">Docker Compose</a></h3>
+              <ul class="clean">
+                <li>Empaqueta PostgreSQL + <code>pgvector</code>, Backend FastAPI, Web Astro y Ollama opcional en contenedores aislados.</li>
+                <li><strong>Ventaja clave:</strong> elimina el <em>«en mi máquina funciona»</em>; cualquier miembro del grupo o el profesorado levanta todo con <code>docker compose up</code>.</li>
+                <li>Garantiza orden de arranque con <code>healthcheck</code> y persistencia con volúmenes.</li>
+              </ul>
+            </div>
+
+            <div class="card emerald">
+              <h3><a class="tech-link" href="https://docs.github.com/actions" target="_blank">GitHub Actions</a></h3>
+              <ul class="clean">
+                <li>Ejecuta automáticamente la batería de calidad en cada <code>push</code> y <code>Pull Request</code> sobre servidores limpios.</li>
+                <li>Verifica <code>ruff</code>, <code>pytest</code> y la compilación SSR de Astro (<code>npm run build</code>).</li>
+                <li><strong>Cultura profesional:</strong> combinado con protección de rama en <code>main</code>, impide fusionar código que rompa el proyecto.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Documentación oficial:</strong> <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.docker.com/compose/" target="_blank">docs.docker.com/compose</a> · <a class="tech-link" style="color:#7dd3fc; border-color:#7dd3fc;" href="https://docs.github.com/actions" target="_blank">docs.github.com/actions</a></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Stack Tecnológico · Docker Compose + GitHub Actions</span>
+          <span>10 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 3: SEPARADOR T1 -->
+      <section class="slide slide-section">
+        <div class="section-inner">
+          <span class="sec-label">Teoría · Sesión T1 (2 horas)</span>
+          <h1>Ingeniería del Software impulsada por IA, Spec-Driven, Docker y CI</h1>
+          <p>Cómo pasar del Backlog de EI1050 a código mantenible, reproducible y auditado por todo el equipo usando asistentes de IA con criterio técnico y ético.</p>
+          <div class="section-agenda">
+            <div><strong>1. Metodología</strong>Vibe coding vs. Ingeniería asistida por IA y flujo Spec-Driven.</div>
+            <div><strong>2. Contexto y Prompts</strong>Diseño de <code>AGENTS.md</code> y anatomía de un prompt de 4 bloques.</div>
+            <div><strong>3. DevOps y Ética</strong>Docker Compose, GitHub Actions CI, revisión de PR y Directrices UJI.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: T1 (1/5) VIBE CODING VS INGENIERÍA -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T1 · 1 de 5</div>
+            <h2>Vibe coding frente a Ingeniería asistida por IA</h2>
+          </div>
+          <span class="badge">Fundamentos T1</span>
+        </header>
+        <div class="slide-body">
+          <table class="styled">
+            <thead>
+              <tr>
+                <th style="width:17%">Dimensión</th>
+                <th style="width:41%">Vibe coding (antipatrón en equipo)</th>
+                <th>Ingeniería asistida por IA (enfoque EI1049)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Inicio</strong></td>
+                <td>Prompt vago (*«hazme una app de incidencias»*).</td>
+                <td>Historia de Usuario (EI1050) + mini-spec (<code>docs/specs/</code>) + DoD.</td>
+              </tr>
+              <tr>
+                <td><strong>Alcance</strong></td>
+                <td>Genera 15 archivos a la vez imposibles de auditar.</td>
+                <td>1 tarea = 1 rama corta = 1 <em>Pull Request</em> revisable.</td>
+              </tr>
+              <tr>
+                <td><strong>Contratos</strong></td>
+                <td>Cada miembro inventa nombres de campos distintos.</td>
+                <td>Contrato único <strong>OpenAPI</strong> publicado por FastAPI (<code>/openapi.json</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Verificación</strong></td>
+                <td>*«En mi portátil parece que funciona»*.</td>
+                <td><code>ruff</code> + <code>pytest</code> + <code>npm run build</code> en CI + revisión humana.</td>
+              </tr>
+              <tr>
+                <td><strong>Consistencia</strong></td>
+                <td>Cada chat produce un estilo y arquitectura distintos.</td>
+                <td>Convenciones persistentes en <code>AGENTS.md</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout">
+            <div><strong>Regla de oro:</strong> La IA acelera la escritura de código, pero también multiplica la deuda técnica si no hay especificación previa, arquitectura por capas y tests automáticos.</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T1 · Ingeniería impulsada por IA</span>
+          <span>12 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 5: T1 (2/5) SPEC-DRIVEN + SCRUM -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T1 · 2 de 5</div>
+            <h2>Flujo Spec-Driven conectado con Scrum (EI1050 → EI1049)</h2>
+          </div>
+          <span class="badge">Del Backlog al PR</span>
+        </header>
+        <div class="slide-body">
+          <div class="flow">
+            <div class="flow-step">
+              <div class="step-num">1 · EI1050</div>
+              <h4>Historia + DoD</h4>
+              <p>Historia de Usuario, criterios de aceptación y escenarios definidos en Jira/Confluence.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="step-num">2 · Spec</div>
+              <h4>Mini-spec</h4>
+              <p>Fijar entidad, endpoints, códigos HTTP (<code>201/200/404/422</code>) y casos límite en <code>docs/specs/</code>.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="step-num">3 · Contrato</div>
+              <h4>OpenAPI vivo</h4>
+              <p>Los esquemas Pydantic exponen <code>/openapi.json</code> para coordinar Backend, Web y Móvil.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="step-num">4 · IA</div>
+              <h4>Código + Tests</h4>
+              <p>Generación asistida leyendo <code>AGENTS.md</code> + la spec, creando código y tests juntos.</p>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="step-num">5 · Control</div>
+              <h4>CI + PR Review</h4>
+              <p>Validación automática en GitHub Actions y revisión humana antes de fusionar a <code>main</code>.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Qué contiene cada archivo en <code>docs/specs/</code></h3>
+              <ul class="clean">
+                <li><strong>Modelo de datos:</strong> tipos, longitudes mínimas/máximas y enumerados exactos.</li>
+                <li><strong>Interfaz HTTP / UI:</strong> rutas, parámetros de filtro y códigos de error esperados.</li>
+                <li><strong>Criterios verificables:</strong> qué debe probar <code>pytest</code> o la UI para darla por hecha.</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Ventaja directa en equipos de 4–5 personas</h3>
+              <ul class="clean">
+                <li>Permite dividir Backend, Web y Móvil en paralelo desde el primer día del sprint.</li>
+                <li>Evita retrabajos y conflictos de fusión en Git.</li>
+                <li>Sirve como guion exacto para validar la demo en la Revisión de Sprint (EI1050).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T1 · Ingeniería impulsada por IA</span>
+          <span>13 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 6: T1 (3/5) AGENTS.MD Y PROMPTS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T1 · 3 de 5</div>
+            <h2>Context Engineering (<code>AGENTS.md</code>) y anatomía de un prompt</h2>
+          </div>
+          <span class="badge">4 bloques clave</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3><code>AGENTS.md</code> (raíz del repositorio)</h3>
+              <pre class="code"># AGENTS.md — CampusDesk
+## Stack
+- Backend: Python 3.12+, FastAPI, SQLModel, uv.
+- BD: PostgreSQL 16 + pgvector.
+- Web: Astro SSR + React + Tailwind (TS estricto).
+- Móvil: React Native + Expo Router (TS estricto).
+
+## Convenciones
+1. Endpoints bajo /api/v1/ con Pydantic explícito.
+2. Separar routers/ (HTTP) de services/ (negocio/IA).
+3. Sin claves en código; usar .env.example.
+4. Toda feature incluye tests pytest (mock LLM).
+5. Validar: uv run ruff check . && uv run pytest</pre>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="card rose">
+                <span class="pill rose">Mal prompt</span>
+                <p>«Créame el backend de incidencias con FastAPI y base de datos.»</p>
+                <p style="font-size:12.4px;">Mezcla SQL y HTTP en un solo archivo, omite validaciones y no crea tests.</p>
+              </div>
+              <div class="card emerald">
+                <span class="pill emerald">Buen prompt (4 bloques)</span>
+                <ul class="clean">
+                  <li><strong>1. Contexto:</strong> «Lee <code>AGENTS.md</code> y <code>docs/specs/hu01.md</code>.»</li>
+                  <li><strong>2. Objetivo:</strong> «Implementa modelo, esquemas, servicio y router.»</li>
+                  <li><strong>3. Restricciones:</strong> «Separa capas y respeta códigos 201/200/404/422.»</li>
+                  <li><strong>4. Verificación:</strong> «Crea tests en <code>test_incidents.py</code> y pásalos.»</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T1 · Ingeniería impulsada por IA</span>
+          <span>14 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 7: T1 (4/5) DOCKER COMPOSE Y GITHUB ACTIONS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T1 · 4 de 5</div>
+            <h2>Cómo funcionan Docker Compose y GitHub Actions por dentro</h2>
+          </div>
+          <span class="badge">Entorno reproducible + CI</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Docker Compose (<code>docker-compose.yml</code>)</h3>
+              <pre class="code">services:
+  db:
+    image: pgvector/pgvector:pg16
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campus -d campusdesk"]
+  backend:
+    depends_on:
+      db: { condition: service_healthy } # Espera a BD lista
+    volumes:
+      - ./docs/normativa:/docs/normativa:ro
+  ollama:
+    profiles: ["local-llm"]              # Opcional bajo demanda</pre>
+              <p>Todos los servicios comparten una red virtual donde se llaman por nombre (<code>db</code>, <code>backend</code>, <code>web</code>).</p>
+            </div>
+
+            <div class="card highlight">
+              <h3>GitHub Actions (<code>.github/workflows/ci.yml</code>)</h3>
+              <ul class="clean">
+                <li><strong>Disparador automático:</strong> <code>on: [push, pull_request]</code> ejecuta la CI en cada commit subido.</li>
+                <li><strong>Job <code>backend</code>:</strong> instala con <code>astral-sh/setup-uv</code> (caché en <code>pyproject.toml</code>), corre <code>ruff check .</code> y <code>pytest -v</code>.</li>
+                <li><strong>Job <code>web</code>:</strong> Node 22 + <code>npm install</code> + <code>npm run build</code> para validar Astro SSR + TypeScript.</li>
+                <li><strong>Protección de <code>main</code> (Rulesets):</strong> impedir fusiones si algún check falla.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T1 · Ingeniería impulsada por IA</span>
+          <span>15 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 8: T1 (5/5) PR REVIEW Y ÉTICA UJI -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T1 · 5 de 5</div>
+            <h2>Revisión humana de Pull Requests y Directrices IAG (UJI)</h2>
+          </div>
+          <span class="badge">Responsabilidad técnica</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Checklist de revisión de PR asistida por IA</h3>
+              <ul class="clean">
+                <li><strong>Capas limpias:</strong> lógica de negocio en <code>services/</code>, nunca mezclada en <code>routers/</code>.</li>
+                <li><strong>Seguridad:</strong> cero claves en código ni en parámetros de URL; validación estricta de entradas.</li>
+                <li><strong>Tests útiles:</strong> comprueban errores (<code>404</code>, <code>422</code>, sin contexto) y no solo el camino feliz.</li>
+                <li><strong>Sin código sobrante:</strong> eliminar abstracciones innecesarias que la IA suele añadir.</li>
+              </ul>
+            </div>
+
+            <div class="card amber">
+              <h3>Directrices IAG de la Universitat Jaume I</h3>
+              <ul class="clean">
+                <li><strong>Privacidad:</strong> nunca introducir datos personales reales en servicios externos de IA; usar datos sintéticos o anonimizados.</li>
+                <li><strong>Autoría y defensa:</strong> cada miembro del equipo debe comprender y defender el código entregado.</li>
+                <li><strong>Transparencia:</strong> reflejar en la memoria técnica qué herramientas de IA se usaron y cómo se validó su salida.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T1 · Ingeniería impulsada por IA</span>
+          <span>16 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 9: SEPARADOR T2 -->
+      <section class="slide slide-section">
+        <div class="section-inner">
+          <span class="sec-label">Teoría · Sesión T2 (2 horas)</span>
+          <h1>Cómo funcionan FastAPI, SQLModel, <code>pgvector</code> y el Pipeline RAG</h1>
+          <p>Anatomía interna del backend en Python: validación automática, inyección de dependencias, búsqueda vectorial en PostgreSQL e integración desacoplada de LLMs.</p>
+          <div class="section-agenda">
+            <div><strong>1. FastAPI + uv</strong>Flujo de una petición HTTP, Pydantic v2, <code>Depends</code> y OpenAPI.</div>
+            <div><strong>2. PostgreSQL + pgvector</strong>Tablas relacionales + vectores y patrón <code>EmbeddingVector</code>.</div>
+            <div><strong>3. RAG y LLMProvider</strong>Chunking, distancia coseno, umbral, seguridad y reintentos.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: T2 (1/4) ANATOMÍA PETICIÓN FASTAPI -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T2 · 1 de 4</div>
+            <h2>Cómo fluye una petición en FastAPI + Pydantic v2 + <code>Depends</code></h2>
+          </div>
+          <span class="badge">Código real CampusDesk</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3><code>backend/app/routers/incidents.py</code></h3>
+              <pre class="code">@router.post("", response_model=IncidentRead, status_code=201)
+def create_incident(
+    payload: IncidentCreate,                 # 1. Valida JSON
+    session: Session = Depends(get_session), # 2. Inyecta BD
+) -> IncidentRead:
+    incident = incidents_service.create_incident(
+        session, payload                     # 3. Capa negocio
+    )
+    return IncidentRead.model_validate(incident) # 4. Serializa</pre>
+            </div>
+
+            <div class="card highlight">
+              <h3>Qué ocurre automáticamente por debajo</h3>
+              <ul class="clean">
+                <li><strong>Validación Pydantic v2:</strong> si <code>title</code> tiene &lt;3 caracteres o <code>category</code> no es válida, FastAPI responde <code>422</code> antes de entrar en la función.</li>
+                <li><strong><code>Depends(get_session)</code>:</strong> abre la sesión SQLModel y garantiza su cierre al terminar. En <code>pytest</code> se sustituye por SQLite en memoria en 1 línea.</li>
+                <li><strong><code>async/await</code>:</strong> en endpoints de IA (<code>/ask</code>), no bloquea el servidor mientras espera al LLM.</li>
+                <li><strong>OpenAPI en vivo:</strong> genera <code>/docs</code> y <code>/openapi.json</code> sin mantener documentación manual.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T2 · Backend Python y RAG</span>
+          <span>18 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 11: T2 (2/4) PGVECTOR Y EMBEDDINGVECTOR -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T2 · 2 de 4</div>
+            <h2>PostgreSQL + <code>pgvector</code> y el patrón <code>EmbeddingVector</code></h2>
+          </div>
+          <span class="badge">Relacional + Vectorial</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3><code>backend/app/models.py</code></h3>
+              <pre class="code">class EmbeddingVector(TypeDecorator):
+    impl = JSON
+    cache_ok = True
+    # Expone .cosine_distance() en consultas SQL
+    comparator_factory = Vector.comparator_factory
+
+    def load_dialect_impl(self, dialect):
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(Vector(768))
+        return dialect.type_descriptor(JSON())</pre>
+            </div>
+
+            <div class="card emerald">
+              <h3>Por qué esta arquitectura es ideal en EI1049</h3>
+              <ul class="clean">
+                <li><strong>Un solo motor de BD:</strong> <code>incident</code> (relacional) y <code>knowledge_chunk</code> (vectorial) conviven en PostgreSQL 16.</li>
+                <li><strong>Extensión automática:</strong> <code>init_db()</code> ejecuta <code>CREATE EXTENSION IF NOT EXISTS vector</code> al arrancar.</li>
+                <li><strong>Consultas híbridas:</strong> distancia coseno (<code>&lt;=&gt;</code>) combinable con cualquier <code>WHERE</code> SQL.</li>
+                <li><strong>Tests instantáneos:</strong> el mismo modelo corre en SQLite en memoria dentro de <code>pytest</code> sin levantar Docker en CI.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T2 · Backend Python y RAG</span>
+          <span>19 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 12: T2 (3/4) PIPELINE RAG POR DENTRO -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T2 · 3 de 4</div>
+            <h2>Cómo funciona el pipeline RAG por dentro</h2>
+          </div>
+          <span class="badge">services/ingest.py + rag.py</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>1. Chunking con solapamiento (<code>ingest.py</code>)</h3>
+              <pre class="code">def chunk_text(text: str, chunk_size=500, overlap=80):
+    clean = " ".join(text.split())
+    step = max(chunk_size - overlap, 1)
+    return [clean[i:i+chunk_size].strip()
+            for i in range(0, len(clean), step)]</pre>
+              <p>El <strong>solapamiento (80 chars)</strong> evita cortar una norma clave justo entre dos bloques.</p>
+            </div>
+
+            <div class="card white">
+              <h3>2. Umbral anti-alucinación (<code>rag.py</code>)</h3>
+              <pre class="code">candidates = retrieve_top_chunks(session, query_vec, top_k=3)
+relevant = [
+    (c, s) for c, s in candidates
+    if s >= settings.rag_min_score  # 0.25
+]
+if not relevant:
+    return AssistantAskResponse(
+        answer=NO_CONTEXT_ANSWER, sources=[]
+    )</pre>
+              <p>Si ningún fragmento alcanza <code>0.25</code>, responde honestamente sin invocar al LLM.</p>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Regla crítica de los embeddings:</strong> Consulta y documentos deben vectorizarse con el <strong>mismo modelo</strong>. Si cambias de proveedor (ej. Gemini → Groq/Ollama), vuelve a ejecutar <code>POST /api/v1/assistant/ingest</code>.</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T2 · Backend Python y RAG</span>
+          <span>20 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 13: T2 (4/4) LLMPROVIDER, SEGURIDAD Y RESILIENCIA -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T2 · 4 de 4</div>
+            <h2>Patrón Adaptador (<code>LLMProvider</code>), seguridad y resiliencia</h2>
+          </div>
+          <span class="badge">services/llm.py</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Adaptador + reintentos con backoff</h3>
+              <pre class="code">class LLMProvider(ABC):
+    async def embed(self, text: str) -> list[float]: ...
+    async def generate(self, sys: str, usr: str) -> str: ...
+
+# En _post_with_retry():
+if resp.status_code in {429, 500, 502, 503, 504}:
+    await asyncio.sleep(1.5 * (2 ** attempt))
+    continue</pre>
+              <p>Cambiar entre <strong>Gemini</strong>, <strong>Groq</strong> y <strong>Ollama</strong> solo requiere editar <code>LLM_PROVIDER</code> en <code>.env</code>.</p>
+            </div>
+
+            <div class="card violet">
+              <h3>Lecciones reales de producción</h3>
+              <ul class="clean">
+                <li><strong>Claves en cabeceras HTTP:</strong> <code>x-goog-api-key</code> o <code>Authorization: Bearer</code> — nunca <code>?key=</code> en la URL (evita filtrar secretos en logs).</li>
+                <li><strong>Reintentos automáticos:</strong> absorben picos puntuales de <code>429</code>/<code>503</code> en APIs externas.</li>
+                <li><strong>Errores claros al cliente:</strong> capturar <code>httpx.HTTPStatusError</code> en el router y devolver <code>503</code> con el detalle real del proveedor.</li>
+                <li><strong><code>FakeLLMProvider</code> en <code>conftest.py</code>:</strong> tests deterministas, rápidos y sin consumo de API en CI.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T2 · Backend Python y RAG</span>
+          <span>21 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 14: SEPARADOR T3 -->
+      <section class="slide slide-section">
+        <div class="section-inner">
+          <span class="sec-label">Teoría · Sesión T3 (2 horas)</span>
+          <h1>Cómo funcionan Astro SSR, las Islas React y React Native + Expo</h1>
+          <p>Renderizado en servidor, hidratación selectiva, redes dentro de Docker Compose y desarrollo móvil multiplataforma compartiendo TypeScript y contratos.</p>
+          <div class="section-agenda">
+            <div><strong>1. Astro SSR + Islas</strong>Renderizado en servidor (<code>output: 'server'</code>) y 0 KB de JS en lectura.</div>
+            <div><strong>2. Red en Docker</strong><code>INTERNAL_API_URL</code> vs. <code>PUBLIC_API_URL</code> y configuración CORS.</div>
+            <div><strong>3. React Native + Expo</strong>Expo Router, primitivas nativas, <code>EXPO_PUBLIC_*</code> y <code>.npmrc</code>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: T3 (1/3) ASTRO SSR + ISLAS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T3 · 1 de 3</div>
+            <h2>Cómo funciona Astro SSR + islas React por dentro</h2>
+          </div>
+          <span class="badge">web/src/pages/index.astro</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Código real de <code>index.astro</code></h3>
+              <pre class="code">---
+// 1. Solo corre en el SERVIDOR (Node.js)
+const status = Astro.url.searchParams.get('status') ?? '';
+const incidents = await fetchIncidents(status || undefined);
+---
+&lt;!-- 2. HTML puro generado en servidor (0 KB de JS) --&gt;
+{incidents.map((item) =&gt; (
+  &lt;article&gt;&lt;h3&gt;{item.title}&lt;/h3&gt;&lt;/article&gt;
+))}
+
+&lt;!-- 3. Islas interactivas React (hidratan JS selectivo) --&gt;
+&lt;IncidentForm client:load /&gt;
+&lt;CampusAssistant client:load /&gt;</pre>
+            </div>
+
+            <div class="card highlight">
+              <h3>Qué gana esta arquitectura frente a una SPA</h3>
+              <ul class="clean">
+                <li><strong>HTML listo al instante:</strong> el navegador recibe las incidencias ya pintadas sin pantalla en blanco.</li>
+                <li><strong>Filtros por URL (<code>/?status=open</code>):</strong> enlazables, compartibles y funcionales sin JS extra.</li>
+                <li><strong>Interactividad quirúrgica:</strong> solo el formulario y el chat descargan React mediante <code>client:load</code>.</li>
+                <li><strong>Mismo ecosistema:</strong> los componentes React de las islas preparan directamente al equipo para React Native.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T3 · Clientes TypeScript</span>
+          <span>23 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 16: T3 (2/3) RED EN DOCKER Y CORS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T3 · 2 de 3</div>
+            <h2>Red en Docker Compose: servidor SSR vs. navegador y CORS</h2>
+          </div>
+          <span class="badge">web/src/lib/api.ts</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Dos rutas distintas hacia el mismo backend</h3>
+              <pre class="code">export function getApiBaseUrl(): string {
+  // En servidor SSR (dentro del contenedor `web`)
+  if (typeof window === 'undefined') {
+    return process.env.INTERNAL_API_URL
+      || 'http://localhost:8000';
+  }
+  // En el navegador del usuario (fuera de Docker)
+  return import.meta.env.PUBLIC_API_URL
+    || 'http://localhost:8000';
+}</pre>
+            </div>
+
+            <div class="card amber">
+              <h3>Por qué falla si no se distinguen</h3>
+              <ul class="clean">
+                <li><strong>Desde SSR en Docker:</strong> <code>localhost:8000</code> apuntaría al propio contenedor <code>web</code> → hay que usar <code>http://backend:8000</code> (<code>INTERNAL_API_URL</code>).</li>
+                <li><strong>Desde el navegador (islas React):</strong> el nombre <code>backend</code> no existe fuera de Docker → hay que usar <code>http://localhost:8000</code> (<code>PUBLIC_API_URL</code>).</li>
+                <li><strong>CORS en FastAPI:</strong> como el navegador está en <code>:4321</code> (o <code>:8081</code>) y llama a <code>:8000</code>, <code>CORSMiddleware</code> debe autorizar ambos orígenes.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T3 · Clientes TypeScript</span>
+          <span>24 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 17: T3 (3/3) REACT NATIVE + EXPO -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Teoría · Sesión T3 · 3 de 3</div>
+            <h2>Cómo funciona el cliente móvil con React Native y Expo Router</h2>
+          </div>
+          <span class="badge">mobile/</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Navegación por pestañas (<code>mobile/app/_layout.tsx</code>)</h3>
+              <pre class="code">import { Tabs } from 'expo-router';
+
+export default function RootLayout() {
+  return (
+    &lt;Tabs&gt;
+      &lt;Tabs.Screen name="index"
+        options={{ title: 'Incidencias' }} /&gt;
+      &lt;Tabs.Screen name="assistant"
+        options={{ title: 'Asistente IA' }} /&gt;
+    &lt;/Tabs&gt;
+  );
+}</pre>
+            </div>
+
+            <div class="card emerald">
+              <h3>Claves técnicas de React Native + Expo</h3>
+              <ul class="clean">
+                <li><strong>Primitivas nativas:</strong> <code>SafeAreaView</code>, <code>View</code>, <code>Text</code>, <code>TextInput</code>, <code>Pressable</code>, <code>FlatList</code> y <code>StyleSheet.create</code>.</li>
+                <li><strong>Mismo cliente API:</strong> <code>mobile/lib/api.ts</code> comparte los mismos tipos que <code>web/src/lib/api.ts</code>.</li>
+                <li><strong>Variables públicas:</strong> deben empezar por <code>EXPO_PUBLIC_</code> (<code>EXPO_PUBLIC_API_URL</code>).</li>
+                <li><strong><code>pnpm</code> + Metro:</strong> añadir <code>node-linker=hoisted</code> en <code>mobile/.npmrc</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Teoría T3 · Clientes TypeScript</span>
+          <span>25 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 18: SEPARADOR S1 -->
+      <section class="slide slide-section sem-theme">
+        <div class="section-inner">
+          <span class="sec-label">Seminario · Sesión S1 (2 horas)</span>
+          <h1>Infraestructura, <code>AGENTS.md</code>, API CRUD, Tests y CI</h1>
+          <p>Construimos el primer corte vertical de CampusDesk con Docker Compose, FastAPI, SQLModel, pytest y GitHub Actions, más la Ampliación 1 (Auth JWT + Roles).</p>
+          <div class="section-agenda">
+            <div><strong>Pasos 1–2 (35 min)</strong>Estructura, Docker Compose (<code>pgvector</code>), <code>uv</code> y spec <code>hu01</code>.</div>
+            <div><strong>Pasos 3–5 (85 min)</strong>Prompt S1, revisión por capas, <code>ruff</code> + <code>pytest</code>, Swagger y CI.</div>
+            <div><strong>Ampliación 1</strong>Reto guiado: Autenticación y Roles con JWT (<code>HU-03</code>).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: S1 (1/3) SETUP + SPEC -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S1 · Pasos 1 y 2</div>
+            <h2>Entorno Docker, inicialización con <code>uv</code> y spec <code>hu01</code></h2>
+          </div>
+          <span class="badge sem">Práctica S1</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Comandos de arranque</h3>
+              <pre class="code">cp .env.example .env
+docker compose up -d db
+
+cd backend
+uv init --python 3.12
+uv add fastapi "uvicorn[standard]" sqlmodel \
+  "psycopg[binary]" pgvector pydantic-settings httpx
+uv add --dev pytest ruff</pre>
+            </div>
+
+            <div class="card highlight">
+              <h3>Especificación <code>docs/specs/hu01-incidencias.md</code></h3>
+              <ul class="clean">
+                <li><strong>Modelo <code>Incident</code>:</strong> <code>title</code> (3–120), <code>description</code> (10–2000), <code>location</code> (2–100), <code>category</code> (<code>tic|infraestructura|limpieza|otros</code>), <code>status</code> (<code>open|in_progress|resolved</code>).</li>
+                <li><strong><code>POST /api/v1/incidents</code></strong> → <code>201 Created</code>.</li>
+                <li><strong><code>GET /api/v1/incidents?status=&amp;category=</code></strong> → <code>200 OK</code>.</li>
+                <li><strong><code>GET /{id}</code></strong> y <strong><code>PATCH /{id}/status</code></strong> → <code>200</code> / <code>404</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S1 · Backend CRUD y CI</span>
+          <span>27 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 20: S1 (2/3) PROMPT S1, TESTS Y CI -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S1 · Pasos 3, 4 y 5</div>
+            <h2>Prompt S1, verificación local y GitHub Actions en verde</h2>
+          </div>
+          <span class="badge sem">Práctica S1</span>
+        </header>
+        <div class="slide-body">
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt guiado · Seminario S1</span>
+            «Lee <code>AGENTS.md</code> y <code>docs/specs/hu01-incidencias.md</code>. Implementa en <code>backend/app/</code>: <code>config.py</code>, <code>db.py</code> (habilitando <code>vector</code> en PostgreSQL), <code>models.py</code> (<code>Incident</code>), <code>schemas.py</code>, <code>services/incidents.py</code>, <code>routers/incidents.py</code> y <code>main.py</code> (<code>lifespan</code>, CORS, <code>/health</code>). Añade tests en <code>tests/conftest.py</code> y <code>tests/test_incidents.py</code> usando SQLite en memoria.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card emerald">
+              <h3>Verificación local</h3>
+              <pre class="code">cd backend
+uv run ruff check .
+uv run pytest -v
+uv run uvicorn app.main:app --reload</pre>
+              <p>Probar <code>POST /api/v1/incidents</code> (válido e inválido <code>422</code>) en <code>http://localhost:8000/docs</code>.</p>
+            </div>
+            <div class="card white">
+              <h3>Subida a GitHub y CI</h3>
+              <pre class="code">git init -b main && git add .
+git commit -m "chore: base CampusDesk con CI"
+git push -u origin main</pre>
+              <p>Confirmar que <code>Backend (ruff + pytest)</code> y <code>Web Astro SSR (build)</code> pasan en verde sin warnings.</p>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S1 · Backend CRUD y CI</span>
+          <span>28 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 21: AMPLIACIÓN 1 (JWT + ROLES) -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S1 · Ampliación guiada 1 de 5</div>
+            <h2>HU-03: Autenticación y Roles con JWT (<code>student</code> vs. <code>technician</code>)</h2>
+          </div>
+          <span class="badge ext">Prompt de ampliación</span>
+        </header>
+        <div class="slide-body">
+          <div class="hu-bar">
+            <strong>Historia de Usuario:</strong> Como administrador, quiero autenticación con roles (<code>student</code> y <code>technician</code>) para que cualquiera cree/consulte incidencias, pero solo el personal técnico cambie su estado.
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt listo para usar (HU-03)</span>
+            «Lee <code>AGENTS.md</code> y <code>docs/specs/hu03-auth-roles.md</code>. Añade dependencias de JWT y hash seguro de contraseñas en <code>pyproject.toml</code>. Implementa el modelo <code>User</code> en <code>models.py</code>, esquemas de registro/login en <code>schemas.py</code>, dependencias <code>get_current_user</code> y <code>require_technician</code> en <code>services/auth.py</code> y <code>routers/auth.py</code> (<code>/register</code>, <code>/login</code>, <code>/me</code>). Protege <code>PATCH /api/v1/incidents/{id}/status</code> con <code>require_technician</code>, añade <code>JWT_SECRET_KEY</code> a <code>config.py</code>/`.env.example` y crea tests en <code>tests/test_auth.py</code>.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card amber">
+              <h3>Qué revisar tras generar</h3>
+              <ul class="clean">
+                <li>Contraseñas siempre hasheadas (nunca en texto plano ni en <code>UserRead</code>).</li>
+                <li><code>JWT_SECRET_KEY</code> leída de <code>.env</code> (nunca fija en producción).</li>
+                <li>Actualizar <code>test_incidents.py</code> con token de técnico para <code>PATCH /status</code>.</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Tests esperados (<code>pytest</code>)</h3>
+              <ul class="clean">
+                <li>Registro (<code>201</code>) y email duplicado (<code>409</code>).</li>
+                <li>Login válido (<code>200</code> con JWT) y contraseña errónea (<code>401</code>).</li>
+                <li><code>PATCH /status</code>: sin token (<code>401</code>), <code>student</code> (<code>403</code>), <code>technician</code> (<code>200</code>).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Ampliación 1 · Seguridad JWT y Roles</span>
+          <span>29 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 22: SEPARADOR S2 -->
+      <section class="slide slide-section sem-theme">
+        <div class="section-inner">
+          <span class="sec-label">Seminario · Sesión S2 (2 horas)</span>
+          <h1>Pipeline RAG con <code>pgvector</code>, Evaluación y Ampliaciones de IA</h1>
+          <p>Implementamos el asistente de normativa sobre PostgreSQL + <code>pgvector</code>, lo probamos sin red con mocks y contra LLMs reales, y practicamos 2 ampliaciones de IA.</p>
+          <div class="section-agenda">
+            <div><strong>Pasos 1–4 (70 min)</strong>Corpus <code>docs/normativa/</code>, Prompt S2, adaptador LLM y <code>pytest</code>.</div>
+            <div><strong>Paso 5 (50 min)</strong>Ingesta real, evaluación de 3 casos y diagnóstico de errores.</div>
+            <div><strong>Ampliaciones 2 y 3</strong>Triaje estructurado con IA (<code>HU-04</code>) y subida dinámica al RAG (<code>HU-05</code>).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 23: S2 (1/3) PROMPT S2 Y TESTS SIN RED -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S2 · Pasos 1 a 4</div>
+            <h2>Corpus de normativa, Prompt S2 y tests con <code>FakeLLMProvider</code></h2>
+          </div>
+          <span class="badge sem">Práctica S2</span>
+        </header>
+        <div class="slide-body">
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt guiado · Seminario S2</span>
+            «Siguiendo <code>AGENTS.md</code> y <code>docs/specs/hu02-asistente-rag.md</code>, añade <code>KnowledgeChunk</code> con <code>EmbeddingVector</code> en <code>models.py</code>. Crea <code>services/llm.py</code> (<code>GeminiProvider</code>, <code>GroqProvider</code>, <code>OllamaProvider</code> con <code>_post_with_retry</code> y claves en cabeceras), <code>services/ingest.py</code> (chunks 500/80), <code>services/rag.py</code> (búsqueda coseno + umbral + citas) y <code>routers/assistant.py</code>. Añade <code>FakeLLMProvider</code> en <code>conftest.py</code> y tests en <code>tests/test_assistant.py</code>.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Corpus en <code>docs/normativa/</code></h3>
+              <ul class="clean">
+                <li><code>horarios-laboratorios.md</code> (08:00–21:00; 22:00 en exámenes).</li>
+                <li><code>protocolo-incidencias-tic.md</code> (<code>[EXAMEN]</code> y ext. <code>7400</code>).</li>
+                <li><code>reserva-espacios.md</code> (grupos 3/5, máx. 2 h, cortesía 15 min).</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Qué valida <code>tests/test_assistant.py</code> (sin red)</h3>
+              <ul class="clean">
+                <li><code>POST /ingest</code> indexa ≥ 3 documentos y ≥ 3 fragmentos.</li>
+                <li>Pregunta sobre proyector en examen cita <code>protocolo-incidencias-tic.md</code>.</li>
+                <li>Pregunta fuera de dominio devuelve <code>sources == []</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S2 · Pipeline RAG</span>
+          <span>31 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 24: S2 (2/3) EVALUACIÓN REAL Y DIAGNÓSTICO -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S2 · Paso 5</div>
+            <h2>Evaluación real sobre <code>pgvector</code> y diagnóstico de errores</h2>
+          </div>
+          <span class="badge sem">Práctica S2</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card emerald">
+              <span class="pill emerald">Caso 1 · Directa</span>
+              <h3>Horarios en exámenes</h3>
+              <p>«¿Hasta qué hora abren los laboratorios en exámenes?» → Responde <strong>22:00</strong> citando <code>horarios-laboratorios.md</code>.</p>
+            </div>
+            <div class="card highlight">
+              <span class="pill blue">Caso 2 · Operativa</span>
+              <h3>Proyector en examen</h3>
+              <p>«¿Qué hago si falla el proyector antes de un examen?» → Indica <code>[EXAMEN]</code> y ext. <strong>7400</strong>.</p>
+            </div>
+            <div class="card amber">
+              <span class="pill amber">Caso 3 · Control</span>
+              <h3>Fuera de dominio</h3>
+              <p>«¿Quién ganó el mundial de 2010?» → Reconoce que no consta en la normativa (sin alucinar).</p>
+            </div>
+          </div>
+
+          <div class="card rose">
+            <h3>Diagnóstico rápido de errores reales en clase</h3>
+            <ul class="clean">
+              <li><strong>Responde siempre sin contexto:</strong> ejecutar <code>curl -X POST http://localhost:8000/api/v1/assistant/ingest</code> (imprescindible tras levantar BD o cambiar de proveedor).</li>
+              <li><strong><code>404 model_not_found</code>:</strong> consultar modelos activos del proveedor (p. ej. <code>GET /openai/v1/models</code> en Groq) y actualizar <code>.env</code>.</li>
+              <li><strong><code>503 Service Unavailable</code>:</strong> saturación puntual → reintento automático o cambiar <code>LLM_PROVIDER</code> + <code>docker compose up -d --force-recreate backend</code>.</li>
+            </ul>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S2 · Pipeline RAG</span>
+          <span>32 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 25: AMPLIACIÓN 2 (TRIAJE IA ESTRUCTURADO) -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S2 · Ampliación guiada 2 de 5</div>
+            <h2>HU-04: Clasificación automática de categoría y prioridad con IA</h2>
+          </div>
+          <span class="badge ext">Salida estructurada</span>
+        </header>
+        <div class="slide-body">
+          <div class="hu-bar">
+            <strong>Historia de Usuario:</strong> Como estudiante, quiero que la IA sugiera automáticamente la categoría y la prioridad (<code>critical | high | normal</code>) de mi incidencia según el protocolo del campus.
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt listo para usar (HU-04)</span>
+            «Lee <code>AGENTS.md</code> y <code>docs/specs/hu04-triaje-ia.md</code>. Añade <code>IncidentPriority</code> y los campos <code>priority</code> y <code>ai_rationale</code> a <code>Incident</code> en <code>models.py</code> y <code>schemas.py</code>. Crea <code>services/triage.py</code> usando <code>LLMProvider.generate()</code> pidiendo JSON puro validado con <code>IncidentTriageResult.model_validate_json()</code>, con fallback seguro a <code>otros/normal</code> si el JSON es inválido. Expón <code>POST /api/v1/incidents/triage</code> y crea tests con mock (JSON válido y texto corrupto) en <code>tests/test_triage.py</code>.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card amber">
+              <h3>Qué revisar tras generar</h3>
+              <ul class="clean">
+                <li>Validación estricta con Pydantic (nunca <code>eval()</code> ni regex frágil).</li>
+                <li>El prompt incluye las reglas de prioridad crítica (exámenes, aula sin red).</li>
+                <li>Fallback verificado si el LLM responde con texto libre o error de red.</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Tests esperados (<code>pytest</code>)</h3>
+              <ul class="clean">
+                <li>Mock con JSON válido → devuelve <code>category="tic"</code>, <code>priority="critical"</code>.</li>
+                <li>Mock con texto malformado → devuelve fallback seguro sin error <code>500</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Ampliación 2 · IA con Salida Estructurada</span>
+          <span>33 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 26: AMPLIACIÓN 3 (SUBIDA DINÁMICA AL RAG) -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S2 · Ampliación guiada 3 de 5</div>
+            <h2>HU-05: Subida dinámica de documentos de normativa al RAG</h2>
+          </div>
+          <span class="badge ext">RAG dinámico</span>
+        </header>
+        <div class="slide-body">
+          <div class="hu-bar">
+            <strong>Historia de Usuario:</strong> Como responsable de centro, quiero subir nuevos archivos <code>.md</code> o <code>.txt</code> desde la web para que el asistente RAG los indexe al instante sin reiniciar contenedores.
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt listo para usar (HU-05)</span>
+            «Lee <code>AGENTS.md</code> y <code>docs/specs/hu05-upload-normativa.md</code>. Añade <code>ingest_single_document(session, provider, filename, content)</code> en <code>services/ingest.py</code> reemplazando solo los chunks de ese <code>source_doc</code>. Crea <code>POST /api/v1/assistant/documents</code> (validando extensión <code>.md/.txt</code> y máx. 2 MB, devolviendo <code>400</code> si falla) y <code>GET /api/v1/assistant/documents</code> en <code>routers/assistant.py</code>. Añade tests en <code>tests/test_assistant.py</code> y la isla React <code>KnowledgeUploader.tsx</code> en <code>web/src/components/</code>.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card amber">
+              <h3>Qué revisar tras generar</h3>
+              <ul class="clean">
+                <li>Sanitizar el nombre con <code>Path(filename).name</code> (evita <em>path traversal</em>).</li>
+                <li>Subir un documento nuevo <strong>no borra</strong> los demás documentos indexados.</li>
+                <li>Comprobar tamaño máximo antes de procesar en memoria.</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Tests esperados (<code>pytest</code>)</h3>
+              <ul class="clean">
+                <li>Subir <code>.md</code> válido → <code>201</code>, aparece en <code>GET /documents</code> y <code>/ask</code> ya lo cita.</li>
+                <li>Subir <code>.exe</code> o archivo vacío → <code>400 Bad Request</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Ampliación 3 · Ingesta Dinámica RAG</span>
+          <span>34 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 27: SEPARADOR S3 -->
+      <section class="slide slide-section sem-theme">
+        <div class="section-inner">
+          <span class="sec-label">Seminario · Sesión S3 (2 horas)</span>
+          <h1>Web SSR (Astro + React), Cliente Móvil (Expo) y Ampliaciones UI</h1>
+          <p>Conectamos la API FastAPI + RAG a la web SSR y a la app móvil multiplataforma, ejecutamos la prueba E2E y practicamos 2 ampliaciones full-stack.</p>
+          <div class="section-agenda">
+            <div><strong>Pasos 1–2 (50 min)</strong>Astro SSR (<code>index.astro</code>), <code>api.ts</code> e islas React.</div>
+            <div><strong>Pasos 3–4 (70 min)</strong>Expo (Web, Wi-Fi, túnel, USB) y prueba integrada E2E.</div>
+            <div><strong>Ampliaciones 4 y 5</strong>Detalle + comentarios (<code>HU-06</code>) y Dashboard SSR + buscador (<code>HU-07</code>).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 28: S3 (1/3) ASTRO SSR + PROMPT S3 -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S3 · Pasos 1 y 2</div>
+            <h2>Web SSR en Astro + islas React interactivas</h2>
+          </div>
+          <span class="badge sem">Práctica S3</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3><code>web/astro.config.mjs</code></h3>
+              <pre class="code">import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
+import node from '@astrojs/node';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
+  integrations: [react()],
+  vite: { plugins: [tailwindcss()] },
+});</pre>
+            </div>
+
+            <div class="card highlight">
+              <h3>Piezas en <code>web/src/</code></h3>
+              <ul class="clean">
+                <li><code>lib/api.ts</code> — cliente tipado (<code>INTERNAL_API_URL</code> / <code>PUBLIC_API_URL</code>).</li>
+                <li><code>pages/index.astro</code> — listado SSR con filtro <code>?status=</code> y control de error.</li>
+                <li><code>components/IncidentForm.tsx</code> — isla React para crear incidencias.</li>
+                <li><code>components/CampusAssistant.tsx</code> — isla React de chat RAG con fuentes.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt guiado · Seminario S3 (Web)</span>
+            «Usando <code>web/src/lib/api.ts</code>, crea <code>Layout.astro</code>, la página SSR <code>index.astro</code> con filtro por estado desde la URL y manejo de error de API, y las islas React <code>IncidentForm.tsx</code> y <code>CampusAssistant.tsx</code> con Tailwind CSS.»
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S3 · Web SSR y Móvil Expo</span>
+          <span>36 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 29: S3 (2/3) EXPO 4 MODOS -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S3 · Paso 3</div>
+            <h2>Cliente Móvil con Expo: 4 formas de arrancar y probar</h2>
+          </div>
+          <span class="badge sem">Práctica S3</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Estructura de <code>mobile/</code></h3>
+              <ul class="clean">
+                <li><code>.npmrc</code> — <code>node-linker=hoisted</code> (esencial si usas <code>pnpm</code>).</li>
+                <li><code>lib/api.ts</code> — lee <code>EXPO_PUBLIC_API_URL</code>.</li>
+                <li><code>app/_layout.tsx</code> — pestañas <strong>Incidencias</strong> y <strong>Asistente IA</strong>.</li>
+                <li><code>app/index.tsx</code> y <code>app/assistant.tsx</code> — pantallas React Native.</li>
+              </ul>
+            </div>
+
+            <div class="card amber">
+              <h3>Cómo ejecutarlo según tu red</h3>
+              <ul class="clean">
+                <li><strong>Navegador (Web):</strong><br /><code>EXPO_PUBLIC_API_URL=http://localhost:8000 pnpm exec expo start --web</code></li>
+                <li><strong>Expo Go (misma Wi-Fi):</strong> IP con <code>hostname -I</code>:<br /><code>EXPO_PUBLIC_API_URL=http://&lt;IP&gt;:8000 pnpm exec expo start</code></li>
+                <li><strong>Distinta red (túnel):</strong> exponer backend (<code>cloudflared</code> / VS Code Ports) + <code>expo start --tunnel</code>.</li>
+                <li><strong>Distinta red (USB Android):</strong> <code>adb reverse tcp:8000 tcp:8000</code> + <code>tcp:8081</code> y usar <code>localhost</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S3 · Web SSR y Móvil Expo</span>
+          <span>37 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 30: S3 (3/3) PRUEBA E2E -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S3 · Paso 4</div>
+            <h2>Prueba integrada de extremo a extremo (E2E)</h2>
+          </div>
+          <span class="badge sem">Práctica S3</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card white">
+              <h3>Secuencia completa con Docker Compose</h3>
+              <pre class="code">cd campusdesk
+docker compose up --build -d
+
+# 1. Indexar normativa en PostgreSQL + pgvector
+curl -X POST http://localhost:8000/api/v1/assistant/ingest
+
+# 2. Verificar SSR real (HTML ya contiene los datos)
+curl -s http://localhost:4321 | grep -i "Incidencias"</pre>
+            </div>
+
+            <div class="card emerald">
+              <h3>Verificación cruzada Web ↔ Móvil ↔ RAG</h3>
+              <ul class="clean">
+                <li><strong>1.</strong> Crear incidencia en Web (<code>http://localhost:4321</code>) y filtrar con <code>/?status=open</code>.</li>
+                <li><strong>2.</strong> Abrir app móvil (Expo Go o <code>--web</code>) y verificar que aparece la misma incidencia.</li>
+                <li><strong>3.</strong> Crear una segunda incidencia desde el móvil y recargar la web para verla sincronizada.</li>
+                <li><strong>4.</strong> Preguntar al asistente RAG en ambos clientes y comprobar las fuentes citadas.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Seminario S3 · Web SSR y Móvil Expo</span>
+          <span>38 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 31: AMPLIACIÓN 4 (DETALLE + COMENTARIOS + ESTADO) -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S3 · Ampliación guiada 4 de 5</div>
+            <h2>HU-06: Detalle de incidencia, cambio de estado y comentarios</h2>
+          </div>
+          <span class="badge ext">Full-Stack Web + Móvil</span>
+        </header>
+        <div class="slide-body">
+          <div class="hu-bar">
+            <strong>Historia de Usuario:</strong> Como técnico o estudiante, quiero abrir el detalle de cada incidencia para ver su historial, publicar comentarios de seguimiento y cambiar su estado desde Web y Móvil.
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt listo para usar (HU-06)</span>
+            «Lee <code>AGENTS.md</code> y <code>docs/specs/hu06-detalle-comentarios.md</code>. En <code>backend/</code>, añade <code>IncidentComment</code> con clave foránea a <code>Incident</code>, esquemas, servicio y endpoints <code>GET/POST /api/v1/incidents/{id}/comments</code> con tests en <code>tests/test_incidents.py</code>. En <code>web/</code>, crea la ruta SSR dinámica <code>src/pages/incidents/[id].astro</code>, la isla React <code>IncidentActions.tsx</code> (selector de estado + formulario de comentario) y enlaza cada tarjeta desde <code>index.astro</code>.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card amber">
+              <h3>Qué revisar tras generar</h3>
+              <ul class="clean">
+                <li><code>[id].astro</code> devuelve HTTP <code>404</code> real (<code>Astro.response.status = 404</code>) si la incidencia no existe.</li>
+                <li>El backend valida existencia de <code>incident_id</code> antes de insertar (<code>404</code>, nunca error <code>500</code> de FK).</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Tests esperados (<code>pytest</code> + Build)</h3>
+              <ul class="clean">
+                <li>Crear y listar comentarios en incidencia existente (<code>201</code> / <code>200</code>).</li>
+                <li>Comentar en incidencia inexistente → <code>404</code>.</li>
+                <li><code>npm run build</code> compila <code>[id].astro</code> sin errores TypeScript.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Ampliación 4 · Detalle, Estado y Comentarios</span>
+          <span>39 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 32: AMPLIACIÓN 5 (DASHBOARD SSR + BUSCADOR) -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Seminario S3 · Ampliación guiada 5 de 5</div>
+            <h2>HU-07: Dashboard SSR de estadísticas y búsqueda combinada</h2>
+          </div>
+          <span class="badge ext">Analítica SSR</span>
+        </header>
+        <div class="slide-body">
+          <div class="hu-bar">
+            <strong>Historia de Usuario:</strong> Como coordinador del campus, quiero ver un panel resumen con incidencias por estado y categoría y un buscador por texto libre para detectar cuellos de botella al instante.
+          </div>
+
+          <div class="prompt-box">
+            <span class="prompt-label">Prompt listo para usar (HU-07)</span>
+            «Lee <code>AGENTS.md</code> y <code>docs/specs/hu07-dashboard-busqueda.md</code>. En <code>backend/</code>, añade el parámetro <code>q</code> a <code>list_incidents</code> (búsqueda <code>ilike</code> en título, descripción y ubicación) e implementa <code>GET /api/v1/incidents/stats</code> (declarado antes que <code>/{incident_id}</code> en <code>routers/incidents.py</code>). Añade tests en <code>tests/test_incidents.py</code>. En <code>web/src/pages/index.astro</code>, añade tarjetas KPI en SSR y un formulario <code>GET</code> de búsqueda por texto y categoría.»
+          </div>
+
+          <div class="grid-2">
+            <div class="card amber">
+              <h3>Qué revisar tras generar</h3>
+              <ul class="clean">
+                <li><strong>Trampa de rutas en FastAPI:</strong> <code>/stats</code> debe declararse <strong>antes</strong> de <code>/{incident_id}</code> o FastAPI devolverá <code>422</code> al intentar convertir <code>"stats"</code> a entero.</li>
+                <li>Usar <code>ilike</code> parametrizado de SQLAlchemy (nunca SQL concatenado).</li>
+              </ul>
+            </div>
+            <div class="card emerald">
+              <h3>Tests esperados (<code>pytest</code>)</h3>
+              <ul class="clean">
+                <li><code>GET /incidents?q=proyector</code> filtra sin distinguir mayúsculas/minúsculas.</li>
+                <li><code>GET /incidents/stats</code> devuelve totales exactos por estado/categoría (y <code>0</code> con BD vacía).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Ampliación 5 · Dashboard SSR y Buscador</span>
+          <span>40 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 33: MAPA DE LAS 5 AMPLIACIONES -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Resumen práctico · Seminarios</div>
+            <h2>Mapa de las 5 ampliaciones guiadas de CampusDesk</h2>
+          </div>
+          <span class="badge ext">Catálogo de retos</span>
+        </header>
+        <div class="slide-body">
+          <table class="styled">
+            <thead>
+              <tr>
+                <th style="width:10%">HU</th>
+                <th style="width:26%">Ampliación</th>
+                <th style="width:22%">Capas implicadas</th>
+                <th>Qué concepto clave entrena</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>HU-03</strong></td>
+                <td>Auth + Roles (JWT)</td>
+                <td>Backend + Seguridad</td>
+                <td>Hash de contraseñas, tokens JWT, dependencias de rol (<code>401/403</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>HU-04</strong></td>
+                <td>Triaje automático IA</td>
+                <td>Backend + IA</td>
+                <td>Salidas estructuradas JSON validadas con Pydantic + fallback seguro.</td>
+              </tr>
+              <tr>
+                <td><strong>HU-05</strong></td>
+                <td>Subida dinámica al RAG</td>
+                <td>Backend + pgvector + Web</td>
+                <td><code>multipart/form-data</code>, validación de archivos y reindexado incremental.</td>
+              </tr>
+              <tr>
+                <td><strong>HU-06</strong></td>
+                <td>Detalle + Comentarios</td>
+                <td>Backend + Web SSR + Móvil</td>
+                <td>Relaciones FK, rutas dinámicas SSR (<code>[id].astro</code>) y acciones en islas React.</td>
+              </tr>
+              <tr>
+                <td><strong>HU-07</strong></td>
+                <td>Dashboard + Buscador</td>
+                <td>Backend + Web SSR</td>
+                <td>Consultas agregadas, orden de rutas en FastAPI y formularios GET sin JS.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Guía Didáctica Completa (CampusDesk)</span>
+          <span>41 / 42</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 34: CHECKLIST DOD FINAL -->
+      <section class="slide">
+        <header class="slide-header">
+          <div>
+            <div class="kicker">Cierre · Calidad de ingeniería</div>
+            <h2>Checklist técnico (DoD) para vuestros proyectos de EI1049</h2>
+          </div>
+          <span class="badge">Listo para Sprint 1</span>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card highlight">
+              <h3>Arquitectura, despliegue y calidad</h3>
+              <ul class="clean">
+                <li><strong>Reproducible:</strong> arranca en limpio con <code>README.md</code> y <code>docker compose up</code>.</li>
+                <li><strong>Contrato API vivo:</strong> <code>/docs</code> y <code>/openapi.json</code> alineados con Web y Móvil.</li>
+                <li><strong>CI en verde:</strong> <code>ruff</code>, <code>pytest</code> y <code>npm run build</code> pasan en cada push y PR.</li>
+                <li><strong>SSR real:</strong> vistas principales en servidor + islas con estados de carga y error.</li>
+                <li><strong>Seguridad:</strong> cero secretos en Git ni en URLs de logs (<code>.env.example</code> documentado).</li>
+              </ul>
+            </div>
+
+            <div class="card violet">
+              <h3>IA, trabajo en equipo y memoria</h3>
+              <ul class="clean">
+                <li><strong>IA integrada en el dominio:</strong> RAG o salidas estructuradas sobre datos propios, con reintentos y tests con <em>mock</em>.</li>
+                <li><strong><code>AGENTS.md</code> actualizado:</strong> refleja la evolución real de la arquitectura.</li>
+                <li><strong>PRs revisadas:</strong> historial equilibrado y trazable a Historias de Usuario (EI1050).</li>
+                <li><strong>Memoria técnica y ética UJI:</strong> arquitectura, participación individual y uso responsable de IAG.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <div><strong>Material completo de referencia:</strong> guía detallada en <code>guia-proyecto-ia.md</code> y repositorio funcional verificado en <code>campusdesk/</code>.</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>EI1049 · Guía Didáctica Completa (CampusDesk)</span>
+          <span>42 / 42</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="controls" aria-label="Controles de presentación">
+    <div class="controls-group">
+      <button class="btn" id="btn-prev">← Anterior</button>
+      <button class="btn" id="btn-next">Siguiente →</button>
+      <span id="counter" style="margin-left:8px; font-weight:700; min-width:66px;">1 / 42</span>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+    <div class="controls-group">
+      <button class="btn" id="btn-overview">Vista cuadrícula (G)</button>
+      <button class="btn" id="btn-fullscreen">Pantalla completa (F)</button>
+      <button class="btn primary" id="btn-print">Exportar a PDF</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const deck = document.getElementById('deck');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progress-bar');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnOverview = document.getElementById('btn-overview');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const btnPrint = document.getElementById('btn-print');
+
+      let current = 0;
+
+      function fitDeck() {
+        if (document.body.classList.contains('overview')) {
+          deck.style.transform = 'none';
+          return;
+        }
+        const stage = document.querySelector('.stage');
+        const pad = 32;
+        const scaleX = (stage.clientWidth - pad) / 1280;
+        const scaleY = (stage.clientHeight - pad) / 720;
+        const scale = Math.min(scaleX, scaleY, 1.35);
+        deck.style.transform = `scale(${Math.max(scale, 0.25)})`;
+      }
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        history.replaceState(null, '', `#${current + 1}`);
+      }
+
+      function toggleOverview() {
+        document.body.classList.toggle('overview');
+        fitDeck();
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      btnOverview.addEventListener('click', toggleOverview);
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+      btnPrint.addEventListener('click', () => {
+        const wasOverview = document.body.classList.contains('overview');
+        if (wasOverview) document.body.classList.remove('overview');
+        window.print();
+        if (wasOverview) document.body.classList.add('overview');
+      });
+
+      slides.forEach((slide, idx) => {
+        slide.addEventListener('click', () => {
+          if (document.body.classList.contains('overview')) {
+            document.body.classList.remove('overview');
+            showSlide(idx);
+            fitDeck();
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (!document.body.classList.contains('overview')) {
+            e.preventDefault();
+            showSlide(current + 1);
+          }
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (!document.body.classList.contains('overview')) {
+            e.preventDefault();
+            showSlide(current - 1);
+          }
+        } else if (e.key === 'Home') {
+          showSlide(0);
+        } else if (e.key === 'End') {
+          showSlide(slides.length - 1);
+        } else if (e.key.toLowerCase() === 'g') {
+          toggleOverview();
+        } else if (e.key.toLowerCase() === 'f') {
+          btnFullscreen.click();
+        } else if (e.key === 'Escape' && document.body.classList.contains('overview')) {
+          toggleOverview();
+        }
+      });
+
+      window.addEventListener('resize', fitDeck);
+
+      const initialHash = parseInt(location.hash.replace('#', ''), 10);
+      showSlide(Number.isFinite(initialHash) ? initialHash - 1 : 0);
+      fitDeck();
+    })();
+  </script>
+</body>
+</html>
