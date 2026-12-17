@@ -423,7 +423,61 @@ Una vez operativa la base de **CampusDesk**, los equipos pueden practicar la ite
 
 ---
 
-## 4. Checklist técnico (DoD) para los proyectos del curso
+## 4. Despliegue gratuito en la nube (Neon + Render + Vercel + Expo EAS)
+
+El repositorio `campusdesk/` está preparado para desplegarse de extremo a extremo usando plataformas con capa gratuita conectadas directamente a GitHub:
+
+### 4.1. Base de datos PostgreSQL + `pgvector` en [Neon](https://neon.tech/)
+1. Crea una cuenta gratuita en [neon.tech](https://neon.tech/) (puedes entrar con GitHub) y pulsa **New Project** (región Europa, p. ej. *Frankfurt*).
+2. En el panel del proyecto, pulsa **Connect** y copia la cadena de conexión (`postgresql://neondb_owner:...@ep-....aws.neon.tech/neondb?sslmode=require`).
+3. No hace falta cambiar el prefijo a mano ni activar la extensión manualmente: `backend/app/db.py` convierte automáticamente `postgresql://` a `postgresql+psycopg://`, activa `pool_pre_ping=True` (para reconectar cuando Neon escala a cero) y ejecuta `CREATE EXTENSION IF NOT EXISTS vector` al arrancar.
+
+### 4.2. Backend FastAPI en [Render](https://render.com/)
+El repositorio incluye [render.yaml](file:///home/alex/ei1049/campusdesk/render.yaml) y un `backend/Dockerfile` autocontenido (que incluye `docs/normativa/` y respeta la variable `$PORT` de Render):
+1. Entra en [render.com](https://render.com/) con tu cuenta de GitHub.
+2. Pulsa **New → Blueprint** (o **New → Web Service** eligiendo Docker con contexto `.` y Dockerfile `./backend/Dockerfile`) y selecciona tu repositorio `campusdesk`.
+3. Configura las variables de entorno pendientes en Render:
+   - `DATABASE_URL` → la cadena copiada de **Neon**.
+   - `LLM_PROVIDER` → `groq` o `gemini`.
+   - `GROQ_API_KEY` (o `GEMINI_API_KEY`) → tu clave API.
+   - `CORS_ORIGINS` → inicialmente `*` o `http://localhost:4321`, y en cuanto despliegues la web en Vercel, sustitúyelo por tu URL real (`https://tu-campusdesk.vercel.app`).
+4. Al terminar el despliegue, copia la URL pública del backend (ej. `https://campusdesk-backend.onrender.com`) e indexa la normativa una vez:
+   ```bash
+   curl -X POST https://campusdesk-backend.onrender.com/api/v1/assistant/ingest
+   ```
+   *(Nota: el plan gratuito de Render entra en reposo tras 15 min sin peticiones; la primera llamada tras reposo tarda ~20–30 s en despertar.)*
+
+### 4.3. Web Astro SSR en [Vercel](https://vercel.com/)
+`web/astro.config.mjs` detecta automáticamente `process.env.VERCEL` para usar `@astrojs/vercel` en producción y `@astrojs/node` en Docker local:
+1. Entra en [vercel.com](https://vercel.com/) con tu cuenta de GitHub y pulsa **Add New → Project**.
+2. Importa tu repositorio `campusdesk` y cambia **Root Directory** a `web`.
+3. En **Environment Variables**, añade:
+   - `PUBLIC_API_URL` = `https://campusdesk-backend.onrender.com` (tu URL de Render, sin barra final).
+4. Pulsa **Deploy**. Al obtener la URL final (`https://tu-campusdesk.vercel.app`), añádela en `CORS_ORIGINS` dentro de Render para que las islas React puedan llamar a la API desde el navegador.
+
+### 4.4. App Móvil en [Expo EAS](https://expo.dev/)
+El proyecto ya incluye `mobile/eas.json` (con perfil `preview` configurado para generar un `.apk` instalable en Android) y los identificadores de paquete en `mobile/app.json`:
+1. Crea una cuenta gratuita en [expo.dev](https://expo.dev/) e inicia sesión desde la terminal:
+   ```bash
+   cd mobile
+   pnpm add -D eas-cli   # o npm i -g eas-cli
+   pnpm exec eas login
+   pnpm exec eas init
+   ```
+2. Registra la URL del backend desplegado en Render como variable de entorno en EAS (o en `eas.json` bajo `build.preview.env`):
+   ```bash
+   pnpm exec eas env:create --name EXPO_PUBLIC_API_URL \
+     --value https://campusdesk-backend.onrender.com --environment preview
+   ```
+3. Lanza la compilación gratuita en la nube para generar un `.apk` de Android listo para demos:
+   ```bash
+   pnpm exec eas build --platform android --profile preview
+   ```
+   Al finalizar, Expo te dará un **código QR y enlace de descarga directa del `.apk`** para instalar en cualquier móvil Android sin pasar por Google Play.
+
+---
+
+## 5. Checklist técnico (DoD) para los proyectos del curso
 
 Antes de cada **Revisión de Sprint** y de la entrega final de EI1049, el equipo debe verificar:
 
