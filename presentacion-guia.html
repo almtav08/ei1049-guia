@@ -53,6 +53,7 @@
 
     .deck {
       position: relative;
+      flex: none;
       width: var(--slide-w);
       height: var(--slide-h);
       transform-origin: center center;
@@ -565,6 +566,13 @@
       background: var(--accent);
       width: 0%;
       transition: width 0.2s ease;
+    }
+
+    @media (max-width: 900px) {
+      .controls { padding: 0 10px; gap: 6px; }
+      .controls-group { gap: 6px; }
+      .progress-wrap { display: none; }
+      .btn { padding: 5px 9px; font-size: 12px; }
     }
 
     @page {
@@ -2386,7 +2394,7 @@ curl -s http://localhost:4321 | grep -i "Incidencias"</pre>
         const scaleX = (stage.clientWidth - pad) / 1280;
         const scaleY = (stage.clientHeight - pad) / 720;
         const scale = Math.min(scaleX, scaleY, 1.35);
-        deck.style.transform = `scale(${Math.max(scale, 0.25)})`;
+        deck.style.transform = `scale(${Math.max(scale, 0.15)})`;
       }
 
       function showSlide(index) {
